@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MIE SPESE</title>
+<link rel="apple-touch-icon" id="touchIcon" href="">
+<meta name="theme-color" content="#0f0f10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mie Spese">
+<style>
+:root{
+  --bg:#0f0f10; --card:#1b1b1e; --card2:#242428; --line:#2c2c31;
+  --text:#f4f4f5; --muted:#9a9aa2; --accent:#34c759; --danger:#ff453a;
+  --r:16px;
+}
+@media (prefers-color-scheme: light){
+  :root{--bg:#f2f2f7; --card:#ffffff; --card2:#f0f0f3; --line:#e3e3e8; --text:#111113; --muted:#6e6e76; --accent:#1fa34a; --danger:#e5352b;}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;}
+body{padding:env(safe-area-inset-top) 0 0;min-height:100vh;}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:12px 16px calc(150px + env(safe-area-inset-bottom));}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 0 4px}
+h1{font-size:15px;letter-spacing:.14em;font-weight:700;margin:0}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
+.icon-btn:active{background:var(--card)}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px}
+.nav .arrow{width:44px;height:44px;border-radius:50%;background:var(--card);font-size:22px;display:grid;place-items:center}
+.nav .arrow:active{opacity:.6}
+.period{position:relative;text-align:center;font-weight:600;font-size:18px}
+.period small{display:block;color:var(--muted);font-weight:500;font-size:13px;margin-top:2px}
+.period input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.total{background:var(--card);border-radius:22px;padding:22px 20px 18px;text-align:center;margin:12px 0}
+.total .lbl{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.total .val{font-size:44px;font-weight:700;letter-spacing:-.02em;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.minis{display:flex;gap:8px}
+.mini{flex:1;background:var(--card2);border-radius:12px;padding:9px 6px}
+.mini b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.mini span{color:var(--muted);font-size:12px}
+.day{margin-top:18px}
+.dayhead{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;padding:0 6px 6px;text-transform:capitalize}
+.dayhead b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.list{background:var(--card);border-radius:var(--r);overflow:hidden}
+.item{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 16px;text-align:left;gap:12px}
+.item+.item{border-top:1px solid var(--line)}
+.item:active{background:var(--card2)}
+.item .d{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .a{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{color:var(--muted);text-align:center;padding:40px 10px}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));
+  width:min(528px,calc(100% - 32px));height:56px;border-radius:18px;background:var(--accent);color:#fff;
+  font-weight:700;font-size:17px;letter-spacing:.04em;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.fab:active{filter:brightness(.9)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);
+  display:flex;justify-content:center;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:0 1 180px;padding:8px;color:var(--muted);font-size:12px;font-weight:600}
+.tabs button svg{display:block;margin:0 auto 3px}
+.tabs button.on{color:var(--text)}
+.months .item .d{text-transform:capitalize}
+.months .item.zero .a{color:var(--muted);font-weight:500}
+.months .item.cur{background:var(--card2)}
+.bar{height:4px;border-radius:2px;background:var(--accent);opacity:.7;margin-top:6px}
+/* sheet */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.overlay.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-radius:22px 22px 0 0;
+  padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;
+  transform:translateY(105%);transition:transform .25s ease}
+.sheet.on{transform:none}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet h2{font-size:17px;margin:0 0 14px;text-align:center}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;color:var(--muted);font-size:13px;margin:0 0 6px 4px}
+.field input{width:100%;background:var(--card2);border:1px solid transparent;border-radius:14px;padding:14px;font-size:17px;outline:none;-webkit-appearance:none;appearance:none;min-height:52px}
+.field input:focus{border-color:var(--accent)}
+.amount{position:relative}
+.amount input{font-size:32px;font-weight:700;padding-right:44px;font-variant-numeric:tabular-nums}
+.amount i{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-style:normal;font-size:24px;color:var(--muted)}
+.row{display:flex;gap:10px;margin-top:6px}
+.btn{flex:1;height:52px;border-radius:14px;font-weight:700;font-size:16px;background:var(--card2)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.danger{color:var(--danger)}
+.btn:active{filter:brightness(.9)}
+.err{color:var(--danger);font-size:13px;min-height:18px;margin:-4px 4px 6px}
+.sect{color:var(--muted);font-size:13px;margin:22px 6px 6px;text-transform:uppercase;letter-spacing:.06em}
+.note{color:var(--muted);font-size:13px;line-height:1.45;padding:10px 6px}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-150%);background:var(--text);color:var(--bg);
+  padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;transition:transform .25s;z-index:20}
+.toast.on{transform:translate(-50%,0)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>MIE SPESE</h1>
+    <button class="icon-btn" id="btnBackup" aria-label="Backup">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+    </button>
+  </header>
+
+  <!-- VISTA MESE -->
+  <section id="viewMonth">
+    <div class="nav">
+      <button class="arrow" id="mPrev" aria-label="Mese precedente">‹</button>
+      <label class="period"><span id="mLabel"></span><small>tocca per scegliere</small>
+        <input type="month" id="mPick" aria-label="Scegli mese">
+      </label>
+      <button class="arrow" id="mNext" aria-label="Mese successivo">›</button>
+    </div>
+    <div class="total">
+      <div class="lbl">Totale del mese</div>
+      <div class="val" id="mTotal">0,00 €</div>
+      <div class="minis">
+        <div class="mini"><b id="tToday">0,00 €</b><span>Oggi</span></div>
+        <div class="mini"><b id="tYear">0,00 €</b><span id="tYearLbl">Anno</span></div>
+        <div class="mini"><b id="tCount">0</b><span>Spese</span></div>
+      </div>
+    </div>
+    <div id="mList"></div>
+  </section>
+
+  <!-- VISTA ANNO -->
+  <section id="viewYear" hidden>
+    <div class="nav">
+      <button class="arrow" id="yPrev" aria-label="Anno precedente">‹</button>
+      <div class="period"><span id="yLabel"></span><small>riepilogo annuale</small></div>
+      <button class="arrow" id="yNext" aria-label="Anno successivo">›</button>
+    </div>
+    <div class="total">
+      <div class="lbl">Totale dell'anno</div>
+      <div class="val" id="yTotal">0,00 €</div>
+      <div class="minis">
+        <div class="mini"><b id="yAvg">0,00 €</b><span>Media mensile</span></div>
+        <div class="mini"><b id="yCount">0</b><span>Spese</span></div>
+      </div>
+    </div>
+    <div class="list months" id="yList"></div>
+  </section>
+
+  <!-- VISTA BACKUP -->
+  <section id="viewBackup" hidden>
+    <div class="nav"><button class="arrow" id="bBack" aria-label="Indietro">‹</button><div class="period">Backup dati</div><span style="width:44px"></span></div>
+    <div class="sect">Esporta</div>
+    <div class="list">
+      <button class="item" id="bExport"><span class="d">Esporta backup (.json)</span><span class="a">›</span></button>
+      <button class="item" id="bCsv"><span class="d">Esporta per Excel/Numbers (.csv)</span><span class="a">›</span></button>
+    </div>
+    <div class="note" id="bInfo"></div>
+    <div class="sect">Ripristina</div>
+    <div class="list">
+      <label class="item" style="cursor:pointer"><span class="d">Ripristina da backup (.json)</span><span class="a">›</span>
+        <input type="file" id="bImport" accept=".json,application/json" hidden></label>
+    </div>
+    <div class="sect">Backup tramite appunti</div>
+    <div class="list">
+      <button class="item" id="bCopy"><span class="d">Copia backup negli appunti</span><span class="a">›</span></button>
+    </div>
+    <div class="note">Poi incollalo in una nota o in un messaggio a te stesso e conservalo. Per ripristinare, incolla qui sotto il testo copiato.</div>
+    <label class="field" style="margin:0 2px"><textarea id="bPaste" rows="3" placeholder="Incolla qui il testo di backup…" style="width:100%;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px;font:16px/1.4 inherit"></textarea></label>
+    <div class="row" style="margin-top:8px"><button class="btn primary" id="bPasteGo" type="button">Ripristina dal testo incollato</button></div>
+    <div class="note">Il ripristino unisce i dati del file a quelli presenti: le spese già esistenti non vengono duplicate.<br><br>I dati restano solo su questo dispositivo. Esporta un backup ogni tanto e salvalo in File/iCloud Drive.</div>
+  </section>
+</div>
+
+<button class="fab" id="btnAdd">+ AGGIUNGI SPESA</button>
+
+<nav class="tabs">
+  <button id="tabMonth" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Mese</button>
+  <button id="tabYear"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Anno</button>
+</nav>
+
+<div class="overlay" id="overlay"></div>
+<form class="sheet" id="sheet" autocomplete="off" novalidate>
+  <div class="grab"></div>
+  <h2 id="sTitle">Nuova spesa</h2>
+  <label class="field amount"><span>Importo</span>
+    <input id="fAmount" inputmode="decimal" placeholder="0,00" enterkeyhint="next"><i>€</i></label>
+  <label class="field"><span>Descrizione</span>
+    <input id="fDesc" placeholder="es. Bar, Ricarica, Spesa…" enterkeyhint="done" autocapitalize="sentences" maxlength="80"></label>
+  <label class="field"><span>Data</span>
+    <input id="fDate" type="date"></label>
+  <div class="err" id="fErr"></div>
+  <div class="row">
+    <button type="button" class="btn danger" id="fDel" hidden>Elimina</button>
+    <button type="button" class="btn" id="fCancel">Annulla</button>
+    <button type="submit" class="btn primary" id="fSave">Salva</button>
+  </div>
+</form>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const KEY = 'miespese.v1';
+const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const $ = id => document.getElementById(id);
+
+/* ---------- Dati ---------- */
+// Ogni spesa: {id, c (centesimi, intero), d (descrizione), t (data YYYY-MM-DD), u (ultimo aggiornamento ms)}
+let db = load();
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return {v:1, items:[], lastBackup:null};
+    const o = JSON.parse(raw);
+    if(!Array.isArray(o.items)) o.items = [];
+    return o;
+  }catch(e){ return {v:1, items:[], lastBackup:null}; }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+  catch(e){ toast('Errore di salvataggio!'); return false; }
+}
+// Chiede al browser di non cancellare i dati
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const pad = n => String(n).padStart(2,'0');
+const todayStr = () => { const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+
+function parseAmount(s){
+  s = String(s||'').trim().replace(/\s|€/g,'');
+  if(!s) return null;
+  // "1.234,56" -> 1234.56 ; "12,5" -> 12.5 ; "12.50" -> 12.50
+  if(s.includes(',')) s = s.replace(/\./g,'').replace(',', '.');
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,'');
+  if(!/^\d+(\.\d{0,2})?$/.test(s)) return null;
+  const c = Math.round(parseFloat(s)*100);
+  return c > 0 ? c : null;
+}
+const fmtNum = new Intl.NumberFormat('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2});
+const eur = c => fmtNum.format(c/100) + ' €';
+const sum = arr => arr.reduce((a,x)=>a+x.c,0);
+
+function inMonth(y,m){ const p = y+'-'+pad(m+1); return db.items.filter(x=>x.t.startsWith(p)); }
+function inYear(y){ const p = y+'-'; return db.items.filter(x=>x.t.startsWith(p)); }
+function onDay(t){ return db.items.filter(x=>x.t===t); }
+
+/* ---------- Stato vista ---------- */
+const now = new Date();
+let curY = now.getFullYear(), curM = now.getMonth(), view = 'month', yearView = curY;
+
+function render(){
+  // Mese
+  $('mLabel').textContent = MESI[curM].charAt(0).toUpperCase()+MESI[curM].slice(1)+' '+curY;
+  $('mPick').value = curY+'-'+pad(curM+1);
+  const items = inMonth(curY,curM).sort((a,b)=> b.t.localeCompare(a.t) || b.u - a.u);
+  $('mTotal').textContent = eur(sum(items));
+  $('tToday').textContent = eur(sum(onDay(todayStr())));
+  $('tYear').textContent = eur(sum(inYear(curY)));
+  $('tYearLbl').textContent = 'Anno '+curY;
+  $('tCount').textContent = items.length;
+
+  const box = $('mList'); box.innerHTML = '';
+  if(!items.length){ box.innerHTML = '<div class="empty">Nessuna spesa in questo mese.</div>'; }
+  const groups = {};
+  items.forEach(x => (groups[x.t] = groups[x.t] || []).push(x));
+  Object.keys(groups).forEach(t=>{
+    const g = groups[t];
+    const d = new Date(t+'T12:00:00');
+    const label = t===todayStr() ? 'Oggi' : d.toLocaleDateString('it-IT',{weekday:'long', day:'numeric', month:'long'});
+    const sec = document.createElement('div'); sec.className='day';
+    sec.innerHTML = '<div class="dayhead"><span></span><b></b></div><div class="list"></div>';
+    sec.querySelector('span').textContent = label;
+    sec.querySelector('b').textContent = eur(sum(g));
+    const list = sec.querySelector('.list');
+    g.forEach(x=>{
+      const b = document.createElement('button'); b.className='item'; b.dataset.id = x.id;
+      b.innerHTML = '<span class="d"></span><span class="a"></span>';
+      b.querySelector('.d').textContent = x.d || '—';
+      b.querySelector('.a').textContent = eur(x.c);
+      b.onclick = () => openSheet(x);
+      list.appendChild(b);
+    });
+    box.appendChild(sec);
+  });
+
+  // Anno
+  $('yLabel').textContent = yearView;
+  const yItems = inYear(yearView), yTot = sum(yItems);
+  $('yTotal').textContent = eur(yTot);
+  $('yCount').textContent = yItems.length;
+  const isCurYear = yearView === now.getFullYear();
+  const monthsElapsed = isCurYear ? now.getMonth()+1 : (yearView < now.getFullYear() ? 12 : 0);
+  $('yAvg').textContent = eur(monthsElapsed ? Math.round(yTot/monthsElapsed) : 0);
+  const totals = MESI.map((_,i)=> sum(inMonth(yearView,i)));
+  const max = Math.max(1,...totals);
+  const yl = $('yList'); yl.innerHTML='';
+  MESI.forEach((nome,i)=>{
+    const b = document.createElement('button');
+    b.className = 'item' + (totals[i] ? '' : ' zero') + (isCurYear && i===now.getMonth() ? ' cur' : '');
+    b.style.display='block';
+    b.innerHTML = '<div style="display:flex;justify-content:space-between;gap:12px"><span class="d"></span><span class="a"></span></div>' +
+      (totals[i] ? '<div class="bar" style="width:'+(totals[i]/max*100).toFixed(1)+'%"></div>' : '');
+    b.querySelector('.d').textContent = nome;
+    b.querySelector('.a').textContent = eur(totals[i]);
+    b.onclick = () => { curY = yearView; curM = i; show('month'); };
+    yl.appendChild(b);
+  });
+
+  // Backup info
+  $('bInfo').textContent = db.items.length + ' spese salvate. ' +
+    (db.lastBackup ? 'Ultimo backup: ' + new Date(db.lastBackup).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}) + '.' : 'Nessun backup ancora esportato.');
+}
+
+function show(v){
+  view = v;
+  $('viewMonth').hidden = v!=='month';
+  $('viewYear').hidden = v!=='year';
+  $('viewBackup').hidden = v!=='backup';
+  $('tabMonth').classList.toggle('on', v==='month');
+  $('tabYear').classList.toggle('on', v==='year');
+  $('btnAdd').hidden = v==='backup';
+  if(v==='year' && yearView == null) yearView = curY;
+  render(); window.scrollTo(0,0);
+}
+
+/* ---------- Navigazione ---------- */
+function shiftMonth(n){ curM += n; while(curM<0){curM+=12;curY--;} while(curM>11){curM-=12;curY++;} render(); }
+$('mPrev').onclick = ()=>shiftMonth(-1);
+$('mNext').onclick = ()=>shiftMonth(1);
+$('mPick').onchange = e => { const v = e.target.value; if(/^\d{4}-\d{2}$/.test(v)){ curY=+v.slice(0,4); curM=+v.slice(5)-1; render(); } };
+$('yPrev').onclick = ()=>{ yearView--; render(); };
+$('yNext').onclick = ()=>{ yearView++; render(); };
+$('tabMonth').onclick = ()=>show('month');
+$('tabYear').onclick = ()=>{ yearView = curY; show('year'); };
+$('btnBackup').onclick = ()=>show('backup');
+$('bBack').onclick = ()=>show('month');
+
+/* ---------- Inserimento / modifica ---------- */
+let editing = null;
+function openSheet(item){
+  editing = item || null;
+  $('sTitle').textContent = item ? 'Modifica spesa' : 'Nuova spesa';
+  $('fAmount').value = item ? fmtNum.format(item.c/100) : '';
+  $('fDesc').value = item ? item.d : '';
+  $('fDate').value = item ? item.t : todayStr();
+  $('fDel').hidden = !item; delete $('fDel').dataset.armed; $('fDel').textContent = 'Elimina';
+  $('fErr').textContent = '';
+  $('overlay').classList.add('on'); $('sheet').classList.add('on');
+  // focus sincrono: su iPhone apre subito la tastiera numerica
+  if(!item) $('fAmount').focus();
+}
+function closeSheet(){
+  document.activeElement && document.activeElement.blur();
+  $('overlay').classList.remove('on'); $('sheet').classList.remove('on'); editing = null;
+}
+$('btnAdd').onclick = ()=>openSheet(null);
+$('overlay').onclick = closeSheet;
+$('fCancel').onclick = closeSheet;
+$('fAmount').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('fDesc').focus(); } });
+
+$('sheet').addEventListener('submit', e=>{
+  e.preventDefault();
+  const c = parseAmount($('fAmount').value);
+  const d = $('fDesc').value.trim();
+  const t = $('fDate').value;
+  if(c===null){ $('fErr').textContent = 'Inserisci un importo valido (es. 12,50).'; $('fAmount').focus(); return; }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(t)){ $('fErr').textContent = 'Inserisci una data valida.'; return; }
+  if(editing){
+    Object.assign(editing, {c, d, t, u:Date.now()});
+  } else {
+    db.items.push({id:uid(), c, d, t, u:Date.now()});
+  }
+  const wasEdit = !!editing;
+  if(!save()) return;
+  // mostra il mese della spesa salvata
+  curY = +t.slice(0,4); curM = +t.slice(5,7)-1;
+  closeSheet(); if(view!=='month') show('month'); else render();
+  toast(wasEdit ? 'Spesa aggiornata' : 'Spesa salvata');
+});
+
+$('fDel').onclick = ()=>{
+  if(!editing) return;
+  // doppio tocco per confermare
+  if(!$('fDel').dataset.armed){ $('fDel').dataset.armed='1'; $('fDel').textContent='Conferma'; return; }
+  const id = editing.id;
+  db.items = db.items.filter(x=>x.id!==id);
+  save(); closeSheet(); render(); toast('Spesa eliminata');
+};
+
+/* ---------- Backup ---------- */
+async function deliver(filename, text, mime){
+  const blob = new Blob([text], {type:mime});
+  try{
+    const file = new File([blob], filename, {type:mime});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:filename});
+      return true;
+    }
+  }catch(e){ if(e && e.name==='AbortError') return false; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  return true;
+}
+$('bExport').onclick = async ()=>{
+  const data = JSON.stringify({app:'MIE SPESE', v:1, exported:new Date().toISOString(), items:db.items}, null, 1);
+  if(await deliver('mie-spese-backup-'+todayStr()+'.json', data, 'application/json')){
+    db.lastBackup = Date.now(); save(); render(); toast('Backup esportato');
+  }
+};
+$('bCsv').onclick = ()=>{
+  const rows = [['Data','Descrizione','Importo']].concat(
+    db.items.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(x=>[x.t, '"'+(x.d||'').replace(/"/g,'""')+'"', fmtNum.format(x.c/100)]));
+  deliver('mie-spese-'+todayStr()+'.csv', '\ufeff'+rows.map(r=>r.join(';')).join('\n'), 'text/csv');
+};
+const backupText = () => JSON.stringify({app:'MIE SPESE', v:1, exported:new Date().toISOString(), items:db.items});
+$('bCopy').onclick = async ()=>{
+  try{ await navigator.clipboard.writeText(backupText()); db.lastBackup = Date.now(); save(); render(); toast('Backup copiato negli appunti'); }
+  catch(e){ $('bPaste').value = backupText(); $('bPaste').select(); toast('Seleziona il testo e copialo'); }
+};
+$('bPasteGo').onclick = ()=>{ const t = $('bPaste').value.trim(); if(!t) return toast('Incolla prima il backup'); importText(t); $('bPaste').value=''; };
+$('bImport').onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{ importText(r.result); e.target.value=''; };
+  r.readAsText(f);
+};
+function importText(txt){
+    try{
+      const o = JSON.parse(txt);
+      const arr = Array.isArray(o) ? o : o.items;
+      if(!Array.isArray(arr)) throw 0;
+      const byId = new Map(db.items.map(x=>[x.id,x]));
+      let added = 0, updated = 0;
+      arr.forEach(x=>{
+        if(!x || typeof x.c!=='number' || !/^\d{4}-\d{2}-\d{2}$/.test(x.t)) return;
+        const it = {id:String(x.id||uid()), c:Math.round(x.c), d:String(x.d||''), t:x.t, u:+x.u||Date.now()};
+        const ex = byId.get(it.id);
+        if(!ex){ db.items.push(it); byId.set(it.id,it); added++; }
+        else if(it.u > ex.u){ Object.assign(ex,it); updated++; }
+      });
+      save(); render();
+      toast('Ripristino completato: '+added+' nuove'+(updated?', '+updated+' aggiornate':''));
+    }catch(err){ toast('Backup non valido'); }
+}
+
+/* ---------- Varie ---------- */
+let tt;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),1800); }
+// aggiorna "Oggi" se l'app resta aperta oltre la mezzanotte
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ db = load(); render(); } });
+
+// Icona per la schermata Home, disegnata al volo
+(function(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');
+x.fillStyle='#0f0f10';x.fillRect(0,0,180,180);x.fillStyle='#34c759';x.font='bold 96px -apple-system,Helvetica,Arial';
+x.textAlign='center';x.textBaseline='middle';x.fillText('€',90,82);x.fillStyle='#f4f4f5';x.fillRect(50,133,80,7);
+document.getElementById('touchIcon').href=c.toDataURL('image/png');}catch(e){}})();
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
+}
+
+window.__mieSpese = {get db(){return db;}, parseAmount};
+render();
+})();
+</script>
+</body>
+</html>
